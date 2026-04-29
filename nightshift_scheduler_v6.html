@@ -1,0 +1,427 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.section-label{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 10px;font-size:13px}
+.tag button{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:15px;line-height:1;padding:0}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.add-row{display:flex;gap:6px}
+.add-row input{flex:1}
+.btn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:13px;cursor:pointer;font-weight:500;color:var(--color-text-primary)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-generate{width:100%;padding:10px;font-size:14px;font-weight:500;background:var(--color-background-primary);border:0.5px solid var(--color-border-primary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-primary);margin-bottom:.5rem}
+.btn-generate:hover{background:var(--color-background-secondary)}
+.cal-grid{display:grid;grid-template-columns:52px repeat(7,1fr);gap:2px}
+.cal-hdr{font-size:11px;font-weight:500;text-align:center;padding:5px 2px;border-radius:4px}
+.hdr-wd{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.hdr-sat{background:#fff8e1;color:#8a6000}
+.hdr-sun{background:#ffeaea;color:#900000}
+.cal-cell{min-height:80px;border-radius:4px;padding:5px 6px;font-size:11px;border:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;gap:3px}
+.cell-date{font-weight:500;font-size:11px;color:var(--color-text-primary)}
+.cell-doctor{font-size:11px;color:var(--color-text-secondary)}
+.cell-pts{font-size:10px;color:var(--color-text-tertiary)}
+.cell-empty{background:var(--color-background-tertiary);opacity:.35}
+.cell-reg{background:var(--color-background-primary)}
+.cell-sat{background:#fffde7}
+.cell-sun{background:#fff5f5}
+.cell-hol{background:#ffe8e8}
+.cell-pre{background:#fff8e8}
+.cell-pinned{outline:2px solid #2e75b6;outline-offset:-2px}
+.cell-overdue{outline:2px solid #e67e22;outline-offset:-2px}
+.pin-badge{font-size:9px;background:#2e75b6;color:#fff;border-radius:3px;padding:1px 4px;align-self:flex-start}
+.overdue-badge{font-size:9px;background:#e67e22;color:#fff;border-radius:3px;padding:1px 4px;align-self:flex-start}
+.week-lbl{font-size:10px;font-weight:500;color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;background:var(--color-background-secondary);border-radius:4px}
+.pts-table{width:100%;border-collapse:collapse;font-size:12px}
+.pts-table th{text-align:left;padding:5px 8px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px}
+.pts-table td{padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.pts-table tr:last-child td{border-bottom:none}
+.pts-bar-wrap{display:flex;align-items:center;gap:6px}
+.pts-bar{height:8px;border-radius:4px;background:#378add;min-width:2px}
+.warn{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);color:var(--color-text-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;margin-bottom:8px;display:none}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px}
+.rule-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.rule-val{display:flex;align-items:center;gap:6px}
+.rule-val input{width:48px;font-size:13px;text-align:center}
+.rule-val span{font-size:11px;color:var(--color-text-tertiary)}
+.pin-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+input[type=text],input[type=number],select{font-size:13px}
+.pts-legend{display:flex;flex-direction:column;gap:4px;font-size:11px}
+.pts-legend-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pts-swatch{padding:1px 8px;border-radius:3px;font-size:11px}
+</style>
+
+<div style="display:grid;grid-template-columns:260px 1fr;gap:12px;padding:1rem 0">
+<div>
+  <div class="panel">
+    <div class="section-label">Month & Year</div>
+    <div style="display:flex;gap:8px">
+      <select id="selMonth" style="flex:1"></select>
+      <input type="number" id="selYear" value="2026" min="2020" max="2040" style="width:72px">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-label">Doctors</div>
+    <div class="tags-wrap" id="doctorTags"></div>
+    <div class="add-row">
+      <input type="text" id="newDoctor" placeholder="Doctor name…">
+      <button class="btn" onclick="addDoctor()">Add</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-label">Rest window</div>
+    <div class="rule-grid">
+      <div class="rule-box">
+        <div class="rule-label">Min days off</div>
+        <div class="rule-val"><input type="number" id="restMin" value="2" min="1" max="14"><span>days</span></div>
+      </div>
+      <div class="rule-box">
+        <div class="rule-label">Max days off</div>
+        <div class="rule-val"><input type="number" id="restMax" value="6" min="1" max="30"><span>days</span></div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:8px">Min = mandatory rest after shift. Max = doctor gets priority if idle longer than this.</div>
+  </div>
+
+  <div class="panel">
+    <div class="section-label">📌 Fixed assignments</div>
+    <div id="pinList" style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px"></div>
+    <div class="pin-row">
+      <input type="number" id="pinDay" placeholder="Day" min="1" max="31" style="width:54px">
+      <select id="pinDoc" style="flex:1"></select>
+      <button class="btn" onclick="addPin()">Pin</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-label">Public Holidays</div>
+    <div class="tags-wrap" id="holTags"></div>
+    <div class="add-row">
+      <input type="date" id="newHol">
+      <button class="btn" onclick="addHoliday()">Add</button>
+    </div>
+  </div>
+
+  <div class="panel" style="background:var(--color-background-secondary)">
+    <div class="section-label">Points system</div>
+    <div class="pts-legend">
+      <div class="pts-legend-row"><span class="pts-swatch" style="background:#ffe8e8;border:0.5px solid #fcc">Holiday</span><strong>2 pts</strong></div>
+      <div class="pts-legend-row"><span class="pts-swatch" style="background:#fff5f5;border:0.5px solid #fcc">Sunday</span><strong>2 pts</strong></div>
+      <div class="pts-legend-row"><span class="pts-swatch" style="background:#fffde7;border:0.5px solid #ffe082">Saturday</span><strong>1.5 pts</strong></div>
+      <div class="pts-legend-row"><span class="pts-swatch" style="background:#fff8e8;border:0.5px solid #ffd")>Weekday before holiday</span><strong>1.5 pts</strong></div>
+      <div class="pts-legend-row"><span class="pts-swatch" style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary)">Regular weekday</span><strong>1 pt</strong></div>
+    </div>
+    <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:8px">Priority: Holiday → Sunday → Saturday → Pre-holiday (Mon–Fri only) → Regular</div>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">Generate schedule</button>
+  <div id="warnBox" class="warn"></div>
+
+  <div class="panel" id="ptsSummary" style="display:none">
+    <div class="section-label">Points summary</div>
+    <table class="pts-table" id="ptsTable"></table>
+  </div>
+</div>
+
+<div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick="navMonth(-1)">&#8592;</button>
+        <span style="font-size:14px;font-weight:500;min-width:130px;text-align:center" id="calTitle">—</span>
+        <button class="btn" onclick="navMonth(1)">&#8594;</button>
+      </div>
+      <button class="btn" onclick="exportExcel()" id="btnExport" style="display:none">Download Excel</button>
+    </div>
+    <div class="cal-grid" id="calGrid">
+      <div></div>
+      <div class="cal-hdr hdr-wd">Mon</div>
+      <div class="cal-hdr hdr-wd">Tue</div>
+      <div class="cal-hdr hdr-wd">Wed</div>
+      <div class="cal-hdr hdr-wd">Thu</div>
+      <div class="cal-hdr hdr-wd">Fri</div>
+      <div class="cal-hdr hdr-sat">Sat</div>
+      <div class="cal-hdr hdr-sun">Sun</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:11px;color:var(--color-text-secondary)">Legend:</span>
+      <span style="font-size:11px;background:#ffe8e8;border:0.5px solid #fcc;border-radius:3px;padding:1px 6px">Holiday (2pts)</span>
+      <span style="font-size:11px;background:#fff5f5;border:0.5px solid #fcc;border-radius:3px;padding:1px 6px">Sunday (2pts)</span>
+      <span style="font-size:11px;background:#fffde7;border:0.5px solid #ffe082;border-radius:3px;padding:1px 6px">Sat/Pre-hol (1.5pts)</span>
+      <span style="font-size:11px;border:2px solid #2e75b6;border-radius:3px;padding:1px 6px;color:#2e75b6">📌 Pinned</span>
+      <span style="font-size:11px;border:2px solid #e67e22;border-radius:3px;padding:1px 6px;color:#e67e22">⏰ Max rest</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let doctors=["Yasmine","Amine","Khaoula","Khaled"];
+let holidays=new Set(["2026-05-01"]);
+let pins={27:"Khaled"};
+let assignments=[];
+let currentYear=2026, currentMonth=5;
+
+const selMonth=document.getElementById('selMonth');
+MONTHS.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;selMonth.appendChild(o);});
+selMonth.value=5;
+
+function isoDate(d){
+  // Use local date parts to avoid UTC offset shifting the date
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function dayType(date){
+  const wd=date.getDay(); // 0=Sun, 1=Mon … 6=Sat
+  const ds=isoDate(date);
+
+  // Tomorrow (local)
+  const tom=new Date(date.getFullYear(), date.getMonth(), date.getDate()+1);
+  const ts=isoDate(tom);
+
+  // 1. Holiday (beats everything, including Saturday)
+  if(holidays.has(ds)) return ['Holiday', 2];
+
+  // 2. Sunday
+  if(wd===0) return ['Sunday', 2];
+
+  // 3. Saturday (beats pre-holiday)
+  if(wd===6) return ['Saturday', 1.5];
+
+  // 4. Weekday before a holiday — only Mon–Fri (wd 1–5), and tomorrow must be a holiday
+  //    NOT if today is already a holiday (handled above) or a weekend (handled above)
+  if(wd>=1 && wd<=5 && holidays.has(ts)) return ['Pre-Holiday', 1.5];
+
+  // 5. Regular
+  return ['Regular', 1];
+}
+
+function generate(){
+  currentMonth=+document.getElementById('selMonth').value;
+  currentYear=+document.getElementById('selYear').value;
+  const restMin=+document.getElementById('restMin').value||2;
+  const restMax=+document.getElementById('restMax').value||6;
+  if(!doctors.length){alert('Add at least one doctor.');return;}
+
+  const pts={}, lastShift={};
+  doctors.forEach(d=>{pts[d]=0; lastShift[d]=null;});
+  assignments=[];
+  const forcedDays=[];
+  const daysInMonth=new Date(currentYear,currentMonth,0).getDate();
+
+  for(let day=1;day<=daysInMonth;day++){
+    const date=new Date(currentYear,currentMonth-1,day);
+    const[type,p]=dayType(date);
+    const pinned=pins[day];
+
+    if(pinned && doctors.includes(pinned)){
+      pts[pinned]+=p;
+      lastShift[pinned]=date;
+      assignments.push({date,type,points:p,doctor:pinned,running:pts[pinned],pinned:true,forced:false,overdue:false});
+      continue;
+    }
+
+    const daysSince=d=>lastShift[d]?(date-lastShift[d])/86400000:Infinity;
+
+    // Doctors who exceeded maxRest (overdue)
+    const overdue=doctors.filter(d=>{
+      if(pins[day]===d) return false;
+      return daysSince(d)>restMax;
+    });
+
+    // Doctors within the valid window (min < rest <= max)
+    const eligible=doctors.filter(d=>{
+      if(pins[day]===d) return false;
+      if(daysSince(d)<=restMin) return false;
+      // Don't assign if they have a pin within restMin days ahead
+      for(let r=1;r<=restMin;r++){ if(pins[day+r]===d) return false; }
+      return true;
+    });
+
+    let pool, forced=false, isOverdue=false;
+
+    const overdueEligible=eligible.filter(d=>overdue.includes(d));
+    if(overdueEligible.length>0){
+      pool=overdueEligible;
+      isOverdue=true;
+    } else if(eligible.length>0){
+      pool=eligible;
+    } else {
+      // Fallback: nobody rested enough — pick least recently worked
+      forced=true;
+      forcedDays.push(day);
+      pool=doctors
+        .filter(d=>pins[day]!==d)
+        .sort((a,b)=>daysSince(b)-daysSince(a));
+    }
+
+    const doc=pool.slice().sort((a,b)=>pts[a]-pts[b]||doctors.indexOf(a)-doctors.indexOf(b))[0];
+    pts[doc]+=p;
+    lastShift[doc]=date;
+    assignments.push({date,type,points:p,doctor:doc,running:pts[doc],pinned:false,forced,overdue:isOverdue});
+  }
+
+  const warn=document.getElementById('warnBox');
+  if(forcedDays.length){
+    warn.style.display='';
+    warn.innerHTML=`⚠ Days ${forcedDays.join(', ')}: no fully rested doctor available — rest rule bent.`;
+  } else warn.style.display='none';
+
+  renderCalendar();
+  renderSummary(pts);
+  document.getElementById('btnExport').style.display='';
+  document.getElementById('ptsSummary').style.display='';
+}
+
+function navMonth(dir){
+  currentMonth+=dir;
+  if(currentMonth>12){currentMonth=1;currentYear++;}
+  if(currentMonth<1){currentMonth=12;currentYear--;}
+  document.getElementById('selMonth').value=currentMonth;
+  document.getElementById('selYear').value=currentYear;
+  generate();
+}
+
+function renderCalendar(){
+  document.getElementById('calTitle').textContent=MONTHS[currentMonth-1]+' '+currentYear;
+  const grid=document.getElementById('calGrid');
+  while(grid.children.length>8)grid.removeChild(grid.lastChild);
+  const firstDay=new Date(currentYear,currentMonth-1,1);
+  const wd=firstDay.getDay()||7;
+  const startMon=new Date(firstDay);startMon.setDate(firstDay.getDate()-(wd-1));
+  const daysInMonth=new Date(currentYear,currentMonth,0).getDate();
+  const weeks=Math.ceil((wd-1+daysInMonth)/7);
+
+  for(let w=0;w<weeks;w++){
+    const lbl=document.createElement('div');lbl.className='week-lbl';lbl.textContent='W'+(w+1);grid.appendChild(lbl);
+    for(let d=0;d<7;d++){
+      const date=new Date(startMon);date.setDate(startMon.getDate()+w*7+d);
+      const cell=document.createElement('div');
+      if(date.getMonth()!==currentMonth-1){cell.className='cal-cell cell-empty';grid.appendChild(cell);continue;}
+      const a=assignments.find(x=>x.date.getDate()===date.getDate()&&x.date.getMonth()===date.getMonth());
+      const typeClass={'Regular':'cell-reg','Saturday':'cell-sat','Sunday':'cell-sun','Holiday':'cell-hol','Pre-Holiday':'cell-pre'}[a?a.type:'Regular'];
+      let extraClass='';
+      if(a&&a.pinned) extraClass=' cell-pinned';
+      else if(a&&a.overdue) extraClass=' cell-overdue';
+      cell.className=`cal-cell ${typeClass}${extraClass}`;
+      const dateStr=date.getDate()+' '+MONTHS[date.getMonth()].slice(0,3);
+      let html=`<div class="cell-date">${dateStr}${a&&a.forced?' ⚠':''}</div>`;
+      if(a){
+        html+=`<div class="cell-doctor">${a.doctor}</div>`;
+        html+=`<div class="cell-pts">${a.type} · ${a.points}pt${a.points!==1?'s':''}</div>`;
+        if(a.pinned) html+=`<div class="pin-badge">📌 pinned</div>`;
+        else if(a.overdue) html+=`<div class="overdue-badge">⏰ max rest</div>`;
+      }
+      cell.innerHTML=html;
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function renderSummary(pts){
+  const maxPts=Math.max(...Object.values(pts),1);
+  const rows=doctors.map(d=>{
+    const shifts=assignments.filter(a=>a.doctor===d).length;
+    const p=pts[d]||0;
+    const barW=Math.round((p/maxPts)*80);
+    return`<tr><td style="font-weight:500">${d}</td><td style="text-align:center">${shifts}</td><td><div class="pts-bar-wrap"><div class="pts-bar" style="width:${barW}px"></div><span>${p.toFixed(1)}</span></div></td></tr>`;
+  }).join('');
+  document.getElementById('ptsTable').innerHTML=`<tr><th>Doctor</th><th style="text-align:center">Shifts</th><th>Points</th></tr>${rows}`;
+}
+
+function renderDoctorTags(){
+  const w=document.getElementById('doctorTags');w.innerHTML='';
+  doctors.forEach((d,i)=>{
+    const t=document.createElement('div');t.className='tag';
+    t.innerHTML=`<span>${d}</span><button onclick="removeDoctor(${i})">×</button>`;w.appendChild(t);
+  });
+  const sel=document.getElementById('pinDoc');sel.innerHTML='';
+  doctors.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o);});
+}
+function addDoctor(){
+  const inp=document.getElementById('newDoctor');const v=inp.value.trim();
+  if(v&&!doctors.includes(v)){doctors.push(v);inp.value='';renderDoctorTags();}
+}
+document.getElementById('newDoctor').addEventListener('keydown',e=>{if(e.key==='Enter')addDoctor();});
+function removeDoctor(i){doctors.splice(i,1);renderDoctorTags();}
+
+function renderPins(){
+  const list=document.getElementById('pinList');list.innerHTML='';
+  Object.keys(pins).sort((a,b)=>+a-+b).forEach(day=>{
+    const t=document.createElement('div');t.className='tag';
+    t.innerHTML=`<span>Day ${day} → ${pins[day]}</span><button onclick="removePin(${day})">×</button>`;list.appendChild(t);
+  });
+}
+function addPin(){
+  const day=+document.getElementById('pinDay').value;
+  const doc=document.getElementById('pinDoc').value;
+  if(!day||!doc)return;
+  pins[day]=doc;document.getElementById('pinDay').value='';renderPins();
+}
+function removePin(day){delete pins[day];renderPins();}
+
+function renderHolTags(){
+  const w=document.getElementById('holTags');w.innerHTML='';
+  [...holidays].sort().forEach(h=>{
+    const[y,m,d]=h.split('-');
+    const t=document.createElement('div');t.className='tag';
+    t.innerHTML=`<span>${d}/${m}/${y}</span><button onclick="removeHoliday('${h}')">×</button>`;w.appendChild(t);
+  });
+}
+function addHoliday(){
+  const v=document.getElementById('newHol').value;
+  if(v){holidays.add(v);document.getElementById('newHol').value='';renderHolTags();}
+}
+function removeHoliday(h){holidays.delete(h);renderHolTags();}
+
+function exportExcel(){
+  const wb2=XLSX.utils.book_new();
+  const calData=[["Date","Day","Day Type","Doctor","Points","Running Total","Note"]];
+  assignments.forEach(a=>{
+    calData.push([a.date.toLocaleDateString('en-GB'),a.date.toLocaleDateString('en-GB',{weekday:'long'}),a.type,a.doctor,a.points,a.running.toFixed(1),a.pinned?'Pinned':a.overdue?'Max rest exceeded':a.forced?'Rest rule bent':'']);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(calData);
+  ws['!cols']=[{wch:14},{wch:13},{wch:15},{wch:20},{wch:10},{wch:15},{wch:20}];
+  XLSX.utils.book_append_sheet(wb2,ws,'Assignment Log');
+  const firstDay=new Date(currentYear,currentMonth-1,1);
+  const wd2=firstDay.getDay()||7;
+  const startMon=new Date(firstDay);startMon.setDate(firstDay.getDate()-(wd2-1));
+  const weeks=Math.ceil((wd2-1+new Date(currentYear,currentMonth,0).getDate())/7);
+  const calGrid2=[["","Mon","Tue","Wed","Thu","Fri","Sat","Sun"]];
+  for(let w=0;w<weeks;w++){
+    const row=['Week '+(w+1)];
+    for(let d=0;d<7;d++){
+      const date=new Date(startMon);date.setDate(startMon.getDate()+w*7+d);
+      if(date.getMonth()!==currentMonth-1){row.push('');}
+      else{
+        const a=assignments.find(x=>x.date.getDate()===date.getDate()&&x.date.getMonth()===date.getMonth());
+        row.push(a?`${date.getDate()} ${MONTHS[date.getMonth()].slice(0,3)}\n${a.doctor}\n${a.type} (${a.points}pts)`:'');
+      }
+    }
+    calGrid2.push(row);
+  }
+  const ws2=XLSX.utils.aoa_to_sheet(calGrid2);
+  ws2['!cols']=[{wch:10},{wch:22},{wch:22},{wch:22},{wch:22},{wch:22},{wch:22},{wch:22}];
+  XLSX.utils.book_append_sheet(wb2,ws2,'Calendar');
+  const pts2={};doctors.forEach(d=>pts2[d]=0);
+  assignments.forEach(a=>{pts2[a.doctor]=(pts2[a.doctor]||0)+a.points;});
+  const sumData=[["Doctor","Shifts","Total Points"]];
+  doctors.forEach(d=>sumData.push([d,assignments.filter(a=>a.doctor===d).length,(pts2[d]||0).toFixed(1)]));
+  XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet(sumData),'Points Summary');
+  XLSX.writeFile(wb2,`Nightshift_${MONTHS[currentMonth-1]}_${currentYear}.xlsx`);
+}
+
+renderDoctorTags();
+renderHolTags();
+renderPins();
+generate();
+</script>
